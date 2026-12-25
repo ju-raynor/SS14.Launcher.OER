@@ -1,100 +1,82 @@
-name: Publish Release
+name: Publish OER Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Тег релиза (например: v0.1.0)'
+        required: true
+        type: string
+        default: 'v0.1.0'
   push:
     tags:
-    - 'v*'
+      - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build-windows-bootstrap:
     runs-on: windows-2022
 
     steps:
-    - uses: actions/checkout@v3
-      with:
-        submodules: false
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: 10.0.x
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
 
-    - name: Publish bootstrap
-      working-directory: SS14.Launcher.Bootstrap
-      run: dotnet publish -r win-x64
+      - name: Publish bootstrap
+        working-directory: SS14.Launcher.Bootstrap
+        run: dotnet publish -r win-x64
 
-    - uses: actions/upload-artifact@v4
-      with:
-        name: "bootstrap"
-        retention-days: 1
-        path: "SS14.Launcher.Bootstrap/bin/Release/net10.0-windows/win-x64/publish/Space Station 14 Launcher.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: "bootstrap"
+          retention-days: 1
+          path: "SS14.Launcher.Bootstrap/bin/Release/net10.0-windows/win-x64/publish/Space Station 14 Launcher.exe"
 
   build:
     runs-on: ubuntu-latest
     needs: build-windows-bootstrap
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
-      with:
-        submodules: 'recursive'
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: 'recursive'
 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: 10.0.x
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
 
-    - name: Create build (macOS & Linux)
-      run: ./publish.py osx linux
+      - name: Create build (macOS & Linux)
+        run: python3 ./publish.py osx linux
 
-    - name: Download Windows Bootstrap
-      uses: actions/download-artifact@v5
-      with:
-        name: "bootstrap"
+      - name: Download Windows Bootstrap
+        uses: actions/download-artifact@v4
+        with:
+          name: "bootstrap"
 
-    - name: Create build (Windows)
-      run: ./publish.py windows --x64-only
+      - name: Create build (Windows)
+        run: python3 ./publish.py windows --x64-only
 
-    - name: Create Release
-      id: create_release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.ref }}
-        release_name: Release ${{ github.ref }}
-        draft: false
-        prerelease: false
+      - name: Rename release archives for OER
+        run: |
+          mv SS14.Launcher_Windows.zip OldEngineRepublic_Windows_x64.zip
+          mv SS14.Launcher_Linux.zip OldEngineRepublic_Linux_x64.zip
+          mv SS14.Launcher_macOS.zip OldEngineRepublic_macOS.zip
 
-    # Upload Linux
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./SS14.Launcher_Linux.zip
-        asset_name: SS14.Launcher_Linux.zip
-        asset_content_type: application/zip
-
-    # Upload Windows
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./SS14.Launcher_Windows.zip
-        asset_name: SS14.Launcher_Windows.zip
-        asset_content_type: application/zip
-
-    # Upload macOS
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./SS14.Launcher_macOS.zip
-        asset_name: SS14.Launcher_macOS.zip
-        asset_content_type: application/zip
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Old Engine Republic ${{ inputs.release_tag || github.ref_name }}
+          files: |
+            OldEngineRepublic_Windows_x64.zip
+            OldEngineRepublic_Linux_x64.zip
+            OldEngineRepublic_macOS.zip
