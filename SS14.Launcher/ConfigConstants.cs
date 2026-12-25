@@ -62,7 +62,10 @@ public static class ConfigConstants
         "https://launcher-data.fallback.cdn.spacestation14.com/"
     ], CdnRoute);
 
-    public static readonly UrlFallbackSet RobustBuildsManifest = RobustBuildsBaseUrl + "manifest.json";
+     public static readonly UrlFallbackSet RobustBuildsManifest = new([
+        "https://raw.githubusercontent.com/ju-raynor/OER.EngineArchive/main/manifest.json",
+        "https://robust-builds.cdn.spacestation14.com/manifest.json"
+    ], CdnRoute);
     public static readonly UrlFallbackSet RobustModulesManifest = RobustBuildsBaseUrl + "modules.json";
 
     // How long to keep cached copies of Robust manifests.

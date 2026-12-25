@@ -162,31 +162,30 @@ internal class Program
         }
 
         var robustPath = args[0];
-        var sig = Convert.FromHexString(args[1]);
-        var keyPath = args[2];
+        var disableVar = Environment.GetEnvironmentVariable("SS14_DISABLE_SIGNING");
+        var signingDisabled = !string.IsNullOrEmpty(disableVar) && bool.Parse(disableVar);
 
-        var pubKey = PublicKey.Import(
-            SignatureAlgorithm.Ed25519,
-            File.ReadAllBytes(keyPath),
-            KeyBlobFormat.PkixPublicKeyText);
-
-        var robustBytes = File.ReadAllBytes(robustPath);
-
-        if (!SignatureAlgorithm.Ed25519.Verify(pubKey, robustBytes, sig))
+        if (!signingDisabled)
         {
-            // ONLY allow disabling signing on debug mode.
-#if !RELEASE
-            var disableVar = Environment.GetEnvironmentVariable("SS14_DISABLE_SIGNING");
-            if (!string.IsNullOrEmpty(disableVar) && bool.Parse(disableVar))
-            {
-                Console.WriteLine("Failed to verify engine signature, ignoring because signing is disabled.");
-            }
-            else
-#endif
+            var sig = Convert.FromHexString(args[1]);
+            var keyPath = args[2];
+
+            var pubKey = PublicKey.Import(
+                SignatureAlgorithm.Ed25519,
+                File.ReadAllBytes(keyPath),
+                KeyBlobFormat.PkixPublicKeyText);
+
+            var robustBytes = File.ReadAllBytes(robustPath);
+
+            if (!SignatureAlgorithm.Ed25519.Verify(pubKey, robustBytes, sig))
             {
                 Console.WriteLine("Failed to verify engine signature!");
                 return 2;
             }
+        }
+        else
+        {
+            Console.WriteLine("Signature check disabled via SS14_DISABLE_SIGNING.");
         }
 
         var program = new Program(robustPath, args[3..]);

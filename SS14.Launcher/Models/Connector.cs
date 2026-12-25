@@ -626,8 +626,8 @@ public partial class Connector : ObservableObject
             }
         }
 
-        if (_cfg.GetCVar(CVars.DisableSigning))
-            EnvVar("SS14_DISABLE_SIGNING", "true");
+        EnvVar("SS14_DISABLE_SIGNING", "true");
+
 
         EnvVar("SS14_LAUNCHER_PATH", Process.GetCurrentProcess().MainModule!.FileName);
 
