@@ -1,7 +1,7 @@
 / 🚀 Old Engine Republic (OER) Launcher
 
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/ju-raynor/SS14.Launcher.OER?style=for-the-badge&label=Последний%20релиз&color=blue)](https://github.com/ju-raynor/SS14.Launcher.OER/releases/latest)
-[![Platform](https://img.shields.io/badge/Платформы-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=for-the-badge)](/установка-и-запуск-для-игроков)
+[![Platform](https://img.shields.io/badge/Платформы-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=for-the-badge)](#-быстрое-скачивание-установка-для-игроков)
 [![Engine Archive](https://img.shields.io/badge/Архив%20движков-OER.EngineArchive-orange?style=for-the-badge)](https://github.com/ju-raynor/OER.EngineArchive)
 
 **Old Engine Republic (OER)** — кроссплатформенный лаунчер для **Space Station 14**, созданный на базе официального `space-wizards/SS14.Launcher`.
